@@ -19,7 +19,7 @@ async function find(params: Params) {
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { category, content } = await find(params);
-  if (!category) return {};
+  if (!category) return { title: "Страница не найдена", robots: { index: false, follow: true } };
   const description =
     category.seoDescription ||
     `${category.title} — примеры работ. ${content.profile.role}, ${content.profile.location}.`;

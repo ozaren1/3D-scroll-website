@@ -1,0 +1,180 @@
+.lost {
+  min-height: 100svh;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  align-items: center;
+  gap: 32px clamp(32px, 5vw, 80px);
+  padding: 110px var(--margin) 80px;
+}
+
+.hudTop {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: var(--step-small);
+  color: var(--cyan);
+}
+
+.rec {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--red);
+
+  &::before {
+    content: "";
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--red);
+    animation: blink 1.2s steps(1) infinite;
+  }
+}
+
+// A dimmed broadcast test card: colour bars under moving static, the code on top.
+.screen {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: var(--panel);
+  clip-path: polygon(0 0, calc(100% - 28px) 0, 100% 28px, 100% 100%, 28px 100%, 0 calc(100% - 28px));
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.bars {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  opacity: 0.28;
+
+  span {
+    flex: 1;
+  }
+
+  span:nth-child(1) { background: #c0c0c0; }
+  span:nth-child(2) { background: var(--yellow); }
+  span:nth-child(3) { background: var(--cyan); }
+  span:nth-child(4) { background: #00c040; }
+  span:nth-child(5) { background: #c000c0; }
+  span:nth-child(6) { background: var(--red); }
+  span:nth-child(7) { background: #1030c0; }
+}
+
+.noise {
+  position: absolute;
+  inset: -50%;
+  opacity: 0.22;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: static 0.5s steps(4) infinite;
+
+  // Scanlines over the static.
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.5) 0 2px, transparent 2px 4px);
+  }
+}
+
+.code {
+  position: relative;
+  font-size: clamp(6rem, 3rem + 13vw, 15rem);
+  color: var(--yellow);
+  text-shadow: 0 0 40px rgba(252, 238, 10, 0.25);
+
+  // Glitch every few seconds instead of once.
+  &::before,
+  &::after {
+    animation: glitch-clip 0.6s steps(3) infinite !important;
+    animation-delay: 2.4s !important;
+  }
+}
+
+.noSignal {
+  position: absolute;
+  left: 50%;
+  bottom: 9%;
+  translate: -50% 0;
+  padding: 4px 12px;
+  background: var(--bg);
+  color: var(--ink);
+  font-size: var(--step-small);
+  letter-spacing: 0.2em;
+}
+
+.title {
+  font-size: var(--step-head);
+}
+
+.lead {
+  margin-top: 20px;
+  max-width: 34ch;
+  font-size: var(--step-lead);
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.path {
+  margin-top: 20px;
+  font-size: var(--step-small);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+
+  span {
+    color: var(--red);
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 36px;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes static {
+  0% { transform: translate(0, 0); }
+  25% { transform: translate(-6%, 4%); }
+  50% { transform: translate(5%, -3%); }
+  75% { transform: translate(-3%, -6%); }
+  100% { transform: translate(4%, 5%); }
+}
+
+@media (max-width: 900px) {
+  .lost {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto;
+    align-content: start;
+    padding-top: 96px;
+  }
+}
+
+@media (max-width: 600px) {
+  .hudTop {
+    white-space: nowrap;
+  }
+
+  .rec {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .noise,
+  .rec::before,
+  .code::before,
+  .code::after {
+    animation: none !important;
+  }
+}
