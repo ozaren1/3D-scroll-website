@@ -1,11 +1,14 @@
 # Production stack on the VPS. Lives in /opt/portfolio/app/deploy; state stays outside the code:
 # /opt/portfolio/{.env, data, uploads, backups}. See deploy/README.md.
+# Images are built on the Mac (deploy/deploy.sh) and loaded here: the 1 GB server never builds.
 name: portfolio
 
 services:
   api:
-    build: ../backend
+    image: portfolio-api:latest
+    pull_policy: never
     restart: unless-stopped
+    mem_limit: 300m
     security_opt:
       - no-new-privileges:true
     cap_drop:
@@ -26,8 +29,10 @@ services:
       - /opt/portfolio/uploads:/app/uploads
 
   web:
-    build: ..
+    image: portfolio-web:latest
+    pull_policy: never
     restart: unless-stopped
+    mem_limit: 450m
     security_opt:
       - no-new-privileges:true
     cap_drop:
@@ -42,6 +47,7 @@ services:
   caddy:
     image: caddy:2.8-alpine
     restart: unless-stopped
+    mem_limit: 150m
     ports:
       - "80:80"
       - "443:443"
