@@ -12,10 +12,11 @@ docker compose --env-file "$E" exec -T web node -e "
 "
 # Keep :latest and :prev of each image; older version tags go.
 for n in web api; do
-  keep="$(docker image inspect --format '{{.Id}}' portfolio-$n:latest portfolio-$n:prev 2>/dev/null | sort -u)"
+  # :prev is missing after the first deploy; inspect then fails, which is fine.
+  keep="$(docker image inspect --format '{{.Id}}' portfolio-$n:latest portfolio-$n:prev 2>/dev/null || true)"
   docker image ls --format '{{.Repository}}:{{.Tag}} {{.ID}}' "portfolio-$n" | while read -r ref id; do
     case "$ref" in *:latest|*:prev) continue ;; esac
-    echo "$keep" | grep -q "$id" || docker image rm "$ref" > /dev/null
+    case "$keep" in *"$id"*) ;; *) docker image rm "$ref" > /dev/null ;; esac
   done
 done
 docker image prune -f > /dev/null
