@@ -4,7 +4,7 @@ import type { Profile } from "@/lib/types";
 import styles from "./Footer.module.scss";
 import { ArrowUpRight } from "../Icon/Icon";
 
-const DEVELOPER = { label: "ozaren1", url: "https://github.com/ozaren1" };
+const DEVELOPER = { label: "pocherk.site", url: "https://pocherk.site/" };
 
 export default function Footer({ profile }: { profile: Profile }) {
   const year = new Date().getFullYear();
